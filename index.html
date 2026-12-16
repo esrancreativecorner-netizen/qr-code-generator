@@ -85,6 +85,13 @@ footer{text-align:center;color:var(--mut);margin-top:34px;font-size:14.5px;line-
     </div>
 
     <div class="pane on" id="pane-info">
+      <label>স্ক্যান করলে কী হবে?</label>
+      <select id="i-mode">
+        <option value="vcard" selected>📇 কন্টাক্ট পপআপ — iPhone + Android দুটোতেই কাজ করবে</option>
+        <option value="page">🌐 সুন্দর তথ্য পেজ খুলবে — সব তথ্য সাজানো পেজে</option>
+        <option value="text">📝 শুধু টেক্সট পপআপ — Android / Code Scanner-এ</option>
+      </select>
+      <p style="color:#ffb03a;font-size:14px;margin-top:8px;line-height:1.55">⚠️ iPhone-এর ক্যামেরা শুধু টেক্সট QR খুলতে পারে না (“No usable data found” দেখায়)। তাই iPhone-এর জন্য কন্টাক্ট পপআপ বা তথ্য পেজ বেছে নিন।</p>
       <label>শিরোনাম</label><input id="i-title" value="শখের Drone">
       <div class="row">
         <div><label>নাম</label><input id="i-name" value="মোঃ সোহেল"></div>
@@ -195,6 +202,28 @@ function escWifi(s){return s.replace(/([\\;,":])/g,'\\$1')}
 function payload(){
   const v = id => $(id).value.trim();
   if(curTab==='info'){
+    const mode=$('i-mode').value;
+    if(mode==='page'){
+      if(!v('i-title')&&!v('i-name')&&!v('i-phone'))return '';
+      const q=new URLSearchParams();
+      if(v('i-title'))q.set('t',v('i-title'));
+      if(v('i-name'))q.set('n',v('i-name'));
+      if(v('i-phone'))q.set('p',v('i-phone'));
+      if(v('i-addr'))q.set('a',v('i-addr'));
+      if(v('i-web'))q.set('w',v('i-web'));
+      if(v('i-desc'))q.set('d',v('i-desc'));
+      return 'https://esrancreativecorner-netizen.github.io/qr-code-generator/info.html#'+q.toString();
+    }
+    if(mode==='vcard'){
+      if(!v('i-name')&&!v('i-title'))return '';
+      let s='BEGIN:VCARD\nVERSION:3.0\nFN:'+(v('i-name')||v('i-title'));
+      if(v('i-title')&&v('i-name'))s+='\nORG:'+v('i-title');
+      if(v('i-phone'))s+='\nTEL;TYPE=CELL:'+v('i-phone').replace(/[^0-9+]/g,'');
+      if(v('i-addr'))s+='\nADR:;;'+v('i-addr');
+      if(v('i-web'))s+='\nURL:'+(v('i-web').startsWith('http')?v('i-web'):'https://'+v('i-web'));
+      if(v('i-desc'))s+='\nNOTE:'+v('i-desc').replace(/\n/g,' ');
+      return s+'\nEND:VCARD';
+    }
     const lines=[];
     if(v('i-title'))lines.push(v('i-title'));
     if(v('i-name'))lines.push('নাম: '+v('i-name'));
