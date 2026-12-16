@@ -68,7 +68,7 @@ footer{text-align:center;color:var(--mut);margin-top:34px;font-size:14.5px;line-
 <header>
   <div class="logo">QR <span>CODE</span> GENERATOR</div>
   <p class="sub">তথ্য QR-এর ভিতরেই থাকবে — স্ক্যান করলেই পপআপে ভেসে উঠবে</p>
-  <div class="badges"><span class="badge">✓ আজীবন ফ্রি</span><span class="badge">✓ মেয়াদ শেষ নেই</span><span class="badge">✓ লগইন লাগবে না</span></div>
+  <div class="badges"><span class="badge">✓ আজীবন ফ্রি</span><span class="badge">✓ মেয়াদ শেষ নেই</span><span class="badge">✓ iPhone + Android + Google Lens</span><span class="badge">✓ লগইন লাগবে না</span></div>
 </header>
 
 <div class="grid">
@@ -87,11 +87,10 @@ footer{text-align:center;color:var(--mut);margin-top:34px;font-size:14.5px;line-
     <div class="pane on" id="pane-info">
       <label>স্ক্যান করলে কী হবে?</label>
       <select id="i-mode">
-        <option value="vcard" selected>📇 কন্টাক্ট পপআপ — iPhone + Android দুটোতেই কাজ করবে</option>
-        <option value="page">🌐 সুন্দর তথ্য পেজ খুলবে — সব তথ্য সাজানো পেজে</option>
-        <option value="text">📝 শুধু টেক্সট পপআপ — Android / Code Scanner-এ</option>
+        <option value="page" selected>🌐 সুন্দর তথ্য পেজ — iPhone, Android, Google Lens, সব স্ক্যানারে চলবে ✓</option>
+        <option value="vcard">📇 কন্টাক্ট পপআপ — ইন্টারনেট ছাড়াই আজীবন, সব ফোনে চলবে ✓</option>
       </select>
-      <p style="color:#ffb03a;font-size:14px;margin-top:8px;line-height:1.55">⚠️ iPhone-এর ক্যামেরা শুধু টেক্সট QR খুলতে পারে না (“No usable data found” দেখায়)। তাই iPhone-এর জন্য কন্টাক্ট পপআপ বা তথ্য পেজ বেছে নিন।</p>
+      <p style="color:#2ee6a8;font-size:14.5px;margin-top:8px;line-height:1.55;font-weight:600">✓ এই ওয়েবসাইটের প্রতিটা QR iPhone স্ক্যানার, Android, Google Lens আর থার্ড-পার্টি স্ক্যানার — সব জায়গায় কাজ করবে।</p>
       <label>শিরোনাম</label><input id="i-title" value="শখের Drone">
       <div class="row">
         <div><label>নাম</label><input id="i-name" value="মোঃ সোহেল"></div>
@@ -212,13 +211,13 @@ function payload(){
       if(v('i-addr'))q.set('a',v('i-addr'));
       if(v('i-web'))q.set('w',v('i-web'));
       if(v('i-desc'))q.set('d',v('i-desc'));
-      return 'https://esrancreativecorner-netizen.github.io/qr-code-generator/info.html#'+q.toString();
+      return 'https://esrancreativecorner-netizen.github.io/qr-code-generator/i.html#'+q.toString();
     }
     if(mode==='vcard'){
       if(!v('i-name')&&!v('i-title'))return '';
-      let s='BEGIN:VCARD\nVERSION:3.0\nFN:'+(v('i-name')||v('i-title'));
+      let s='BEGIN:VCARD\nVERSION:3.0\nN:'+(v('i-name')||v('i-title'))+';;;;\nFN:'+(v('i-name')||v('i-title'));
       if(v('i-title')&&v('i-name'))s+='\nORG:'+v('i-title');
-      if(v('i-phone'))s+='\nTEL;TYPE=CELL:'+v('i-phone').replace(/[^0-9+]/g,'');
+      if(v('i-phone'))s+='\nTEL;TYPE=CELL,VOICE:'+v('i-phone').replace(/[^0-9+]/g,'');
       if(v('i-addr'))s+='\nADR:;;'+v('i-addr');
       if(v('i-web'))s+='\nURL:'+(v('i-web').startsWith('http')?v('i-web'):'https://'+v('i-web'));
       if(v('i-desc'))s+='\nNOTE:'+v('i-desc').replace(/\n/g,' ');
@@ -235,7 +234,7 @@ function payload(){
   }
   if(curTab==='contact'){
     if(!v('c-name')||!v('c-phone'))return '';
-    let s='BEGIN:VCARD\nVERSION:3.0\nFN:'+v('c-name')+'\nTEL;TYPE=CELL:'+v('c-phone');
+    let s='BEGIN:VCARD\nVERSION:3.0\nN:'+v('c-name')+';;;;\nFN:'+v('c-name')+'\nTEL;TYPE=CELL,VOICE:'+v('c-phone');
     if(v('c-email'))s+='\nEMAIL:'+v('c-email');
     if(v('c-org'))s+='\nORG:'+v('c-org');
     if(v('c-addr'))s+='\nADR:;;'+v('c-addr');
@@ -244,7 +243,7 @@ function payload(){
   }
   if(curTab==='wifi'){
     if(!v('w-ssid'))return '';
-    return 'WIFI:T:'+$('w-sec').value+';S:'+escWifi(v('w-ssid'))+';P:'+escWifi(v('w-pass'))+';;';
+    return 'WIFI:S:'+escWifi(v('w-ssid'))+';T:'+$('w-sec').value+';P:'+escWifi(v('w-pass'))+';;';
   }
   if(curTab==='wa'){
     const n=v('wa-num').replace(/[^0-9]/g,'');
@@ -264,7 +263,7 @@ function payload(){
   }
   if(curTab==='sms'){
     if(!v('s-num'))return '';
-    return 'SMSTO:'+v('s-num').replace(/[^0-9+]/g,'')+':'+v('s-msg');
+    return 'sms:'+v('s-num').replace(/[^0-9+]/g,'')+(v('s-msg')?'?&body='+encodeURIComponent(v('s-msg')):'');
   }
   return '';
 }
