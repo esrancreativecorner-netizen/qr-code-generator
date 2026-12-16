@@ -42,16 +42,20 @@ document.getElementById('title').textContent=n||t||'তথ্য';
 if(t&&n)document.getElementById('org').textContent=t;
 const rows=document.getElementById('rows');
 function row(label,val){if(!val)return;const div=document.createElement('div');div.className='row';div.innerHTML='<small></small><div></div>';div.querySelector('small').textContent=label;div.querySelector('div').textContent=val;rows.appendChild(div)}
-row('মোবাইল',p);row('ঠিকানা',a);row('ওয়েবসাইট',w);row('বিস্তারিত তথ্য',d);
+const L=(q.get('l')||'en')==='bn'
+  ?{p:'মোবাইল',a:'ঠিকানা',w:'ওয়েবসাইট',d:'বিস্তারিত তথ্য',call:'📞 কল করুন: ',wa:'💬 WhatsApp করুন',web:'🌐 ওয়েবসাইট খুলুন',foot:'এই তথ্য QR কোডের ভিতরেই ছিল — আজীবন কাজ করবে'}
+  :{p:'Mobile',a:'Address',w:'Website',d:'Details',call:'📞 Call: ',wa:'💬 WhatsApp',web:'🌐 Open Website',foot:'This information was inside the QR code — it works for a lifetime'};
+row(L.p,p);row(L.a,a);row(L.w,w);row(L.d,d);
+document.querySelector('.foot').textContent=L.foot;
 const btns=document.getElementById('btns');
 function btn(label,href,cls){const a=document.createElement('a');a.className='btn '+(cls||'');a.href=href;a.textContent=label;btns.appendChild(a)}
 if(p){
   const num=p.replace(/[^0-9+]/g,'');
-  btn('📞 কল করুন: '+p,'tel:'+num);
+  btn(L.call+p,'tel:'+num);
   let wa=num.replace('+','');if(wa.startsWith('0'))wa='88'+wa;
-  btn('💬 WhatsApp করুন','https://wa.me/'+wa,'green');
+  btn(L.wa,'https://wa.me/'+wa,'green');
 }
-if(w)btn('🌐 ওয়েবসাইট খুলুন',w.startsWith('http')?w:'https://'+w,'dark');
+if(w)btn(L.web,w.startsWith('http')?w:'https://'+w,'dark');
 </script>
 </body>
 </html>

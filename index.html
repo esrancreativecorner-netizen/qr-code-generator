@@ -85,20 +85,25 @@ footer{text-align:center;color:var(--mut);margin-top:34px;font-size:14.5px;line-
     </div>
 
     <div class="pane on" id="pane-info">
-      <label>স্ক্যান করলে কী হবে?</label>
+      <label>ভাষা / Language</label>
+      <div style="display:flex;gap:8px;margin-bottom:6px">
+        <button type="button" class="tab" id="lang-bn">বাংলা</button>
+        <button type="button" class="tab on" id="lang-en">English</button>
+      </div>
+      <label id="lb-mode">স্ক্যান করলে কী হবে?</label>
       <select id="i-mode">
         <option value="page" selected>🌐 সুন্দর তথ্য পেজ — iPhone, Android, Google Lens, সব স্ক্যানারে চলবে ✓</option>
         <option value="vcard">📇 কন্টাক্ট পপআপ — ইন্টারনেট ছাড়াই আজীবন, সব ফোনে চলবে ✓</option>
       </select>
       <p style="color:#2ee6a8;font-size:14.5px;margin-top:8px;line-height:1.55;font-weight:600">✓ এই ওয়েবসাইটের প্রতিটা QR iPhone স্ক্যানার, Android, Google Lens আর থার্ড-পার্টি স্ক্যানার — সব জায়গায় কাজ করবে।</p>
-      <label>শিরোনাম</label><input id="i-title" value="শখের Drone">
+      <label id="lb-title">শিরোনাম</label><input id="i-title" value="Sokher Drone">
       <div class="row">
-        <div><label>নাম</label><input id="i-name" value="মোঃ সোহেল"></div>
-        <div><label>মোবাইল</label><input id="i-phone" value="01718-278351"></div>
+        <div><label id="lb-name">নাম</label><input id="i-name" value="Md Sohel"></div>
+        <div><label id="lb-phone">মোবাইল</label><input id="i-phone" value="01718-278351"></div>
       </div>
-      <label>ঠিকানা</label><input id="i-addr" value="Shop #144, Level #01, Shezan Point, Farmgate, Dhaka-1215">
-      <label>ওয়েবসাইট / ফেসবুক</label><input id="i-web" value="sokherdrone.com">
-      <label>বিস্তারিত তথ্য (যা লিখবেন, পপআপে ঠিক তাই দেখাবে)</label>
+      <label id="lb-addr">ঠিকানা</label><input id="i-addr" value="Shop #144, Level #01, Shezan Point, Farmgate, Dhaka-1215">
+      <label id="lb-web">ওয়েবসাইট / ফেসবুক</label><input id="i-web" value="sokherdrone.com">
+      <label id="lb-desc">বিস্তারিত তথ্য (যা লিখবেন, পপআপে ঠিক তাই দেখাবে)</label>
       <textarea id="i-desc" placeholder="এখানে নিজের মতো করে যেকোনো তথ্য লিখুন..."></textarea>
     </div>
 
@@ -195,7 +200,7 @@ footer{text-align:center;color:var(--mut);margin-top:34px;font-size:14.5px;line-
 <script>
 qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
 const $ = id => document.getElementById(id);
-let curTab = 'info', curPayload = '', curQR = null;
+let curTab = 'info', curPayload = '', curQR = null, curLang = 'en';
 
 function escWifi(s){return s.replace(/([\\;,":])/g,'\\$1')}
 function payload(){
@@ -210,7 +215,7 @@ function payload(){
       if(v('i-phone'))q.set('p',v('i-phone'));
       if(v('i-addr'))q.set('a',v('i-addr'));
       if(v('i-web'))q.set('w',v('i-web'));
-      if(v('i-desc'))q.set('d',v('i-desc'));
+      if(v('i-desc'))q.set('d',v('i-desc')); q.set('l',curLang);
       return 'https://esrancreativecorner-netizen.github.io/qr-code-generator/i.html#'+q.toString();
     }
     if(mode==='vcard'){
@@ -348,7 +353,24 @@ $('btn-share').onclick=async()=>{
     }else{download(c.toDataURL('image/png'),'qr-code.png');toast('✅ QR ডাউনলোড হয়ে গেছে — এখন শেয়ার করুন')}
   });
 };
-render();
+
+const LABELS={
+ en:{mode:'What happens when scanned?',title:'Title',name:'Name',phone:'Mobile',addr:'Address',web:'Website / Facebook',desc:'Details (exactly as written will show when scanned)',ph:'Write any information here...'},
+ bn:{mode:'স্ক্যান করলে কী হবে?',title:'শিরোনাম',name:'নাম',phone:'মোবাইল',addr:'ঠিকানা',web:'ওয়েবসাইট / ফেসবুক',desc:'বিস্তারিত তথ্য (যা লিখবেন, পপআপে ঠিক তাই দেখাবে)',ph:'এখানে নিজের মতো করে যেকোনো তথ্য লিখুন...'}
+};
+function setLang(l){
+  curLang=l;
+  $('lang-en').classList.toggle('on',l==='en');
+  $('lang-bn').classList.toggle('on',l==='bn');
+  const d=LABELS[l];
+  $('lb-mode').textContent=d.mode;$('lb-title').textContent=d.title;$('lb-name').textContent=d.name;
+  $('lb-phone').textContent=d.phone;$('lb-addr').textContent=d.addr;$('lb-web').textContent=d.web;
+  $('lb-desc').textContent=d.desc;$('i-desc').placeholder=d.ph;
+  render();
+}
+$('lang-en').onclick=()=>setLang('en');
+$('lang-bn').onclick=()=>setLang('bn');
+setLang('en');
 </script>
 </body>
 </html>
