@@ -92,9 +92,11 @@ footer{text-align:center;color:var(--mut);margin-top:34px;font-size:14.5px;line-
       </div>
       <label id="lb-mode">স্ক্যান করলে কী হবে?</label>
       <select id="i-mode">
-        <option value="vcard" selected>📇 Popup — scan korlei popup e dekhabe, link khulbe na ✓</option>
+        <option value="text" selected>📝 Text Popup — scanner er bhitorei text popup asbe ✓</option>
+        <option value="vcard">📇 Contact Popup — phone book e jabe</option>
         <option value="page">🌐 Info Page — scan korle sundor page khulbe (link)</option>
       </select>
+      <p style="color:#ffb03a;font-size:14px;margin-top:8px;line-height:1.55">📱 iPhone-e Text Popup pete Camera diye na, Control Center-er <b>Code Scanner</b> diye scan korun. Android-e Google Lens / jekono scanner-ei text dekhabe.</p>
       <p style="color:#2ee6a8;font-size:14.5px;margin-top:8px;line-height:1.55;font-weight:600">✓ এই ওয়েবসাইটের প্রতিটা QR iPhone স্ক্যানার, Android, Google Lens আর থার্ড-পার্টি স্ক্যানার — সব জায়গায় কাজ করবে।</p>
       <label id="lb-title">শিরোনাম</label><input id="i-title" value="Sokher Drone">
       <div class="row">
@@ -228,12 +230,13 @@ function payload(){
       if(v('i-desc'))s+='\nNOTE:'+v('i-desc').replace(/\n/g,' ');
       return s+'\nEND:VCARD';
     }
+    const L=curLang==='bn'?{n:'নাম',p:'মোবাইল',a:'ঠিকানা',w:'ওয়েবসাইট'}:{n:'Name',p:'Mobile',a:'Address',w:'Website'};
     const lines=[];
     if(v('i-title'))lines.push(v('i-title'));
-    if(v('i-name'))lines.push('নাম: '+v('i-name'));
-    if(v('i-phone'))lines.push('মোবাইল: '+v('i-phone'));
-    if(v('i-addr'))lines.push('ঠিকানা: '+v('i-addr'));
-    if(v('i-web'))lines.push('ওয়েবসাইট: '+v('i-web'));
+    if(v('i-name'))lines.push(L.n+': '+v('i-name'));
+    if(v('i-phone'))lines.push(L.p+': '+v('i-phone'));
+    if(v('i-addr'))lines.push(L.a+': '+v('i-addr'));
+    if(v('i-web'))lines.push(L.w+': '+v('i-web'));
     if(v('i-desc'))lines.push(v('i-desc'));
     return lines.join('\n');
   }
